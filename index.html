@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de la Mortalidad Materna en México (1980-2021)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Desert Teal -->
+    <!-- Application Structure Plan: A top-to-bottom narrative scrolling experience was chosen to guide the user logically through the information, from foundational concepts to data, analysis, and conclusions. This linear flow is more effective for storytelling than a complex dashboard. Key interactions include hovering on the main chart for details and exploring the three pillars of analysis in a dedicated section. -->
+    <!-- Visualization & Content Choices: Report Info: MMR Trend 1980-2021 -> Goal: Show Change -> Viz: Interactive Line Chart with confidence band -> Interaction: Hover for tooltips with specific data -> Justification: Clearly visualizes the primary finding of a sustained decrease over time. / Report Info: Reasons for decline -> Goal: Organize/Inform -> Viz: 3-Card layout with icons -> Interaction: Static display for clarity and simplicity -> Justification: Breaks down the complex analysis into digestible, parallel themes (Equity, Sustainability, Innovation). Chart.js used for the chart. HTML/Tailwind for all other layouts. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF6;
+            color: #36454F;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 50vh;
+            max-height: 450px;
+        }
+        .stat-card {
+            background-color: #ffffff;
+            border-left: 5px solid #4682B4;
+        }
+        .pillar-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .pillar-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <header class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-[#008080] mb-2">Mortalidad Materna en México (1980-2021)</h1>
+            <p class="text-lg text-gray-600">Un Análisis Interactivo desde la Salud Global</p>
+        </header>
+
+        <section id="definitions" class="mb-16 bg-white p-8 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold text-center mb-6 text-[#4682B4]">Fundamentos de Epidemiometría</h2>
+            <div class="grid md:grid-cols-2 gap-8 text-center">
+                <div>
+                    <h3 class="font-semibold text-xl mb-2">¿Qué es una Tasa?</h3>
+                    <p class="text-gray-700">Es una medida que expresa la frecuencia de un evento en una población durante un período. Permite comparar el riesgo entre diferentes grupos de manera estandarizada.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-xl mb-2">¿Qué es una Tasa de Mortalidad?</h3>
+                    <p class="text-gray-700">Mide la frecuencia de fallecimientos en una población. Es un indicador robusto para evaluar el estado de salud general y el impacto de las intervenciones de salud pública.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="trend" class="mb-16">
+            <div class="text-center mb-8">
+                 <h2 class="text-2xl font-bold text-[#4682B4] mb-2">Un Progreso de Cuatro Décadas</h2>
+                 <p class="max-w-3xl mx-auto text-gray-600">Los datos del Global Burden of Disease (GBD) 2021 revelan una reducción sostenida y drástica de la mortalidad materna en México. La gráfica interactiva a continuación muestra esta evolución. Pase el cursor sobre los puntos para ver los detalles de cada año.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-4 mb-8 text-center">
+                <div class="stat-card p-4 rounded-lg shadow-md">
+                    <p class="text-gray-500">Tasa en 1980</p>
+                    <p class="text-3xl font-bold text-[#4682B4]">8.88</p>
+                    <p class="text-sm text-gray-500">por 100,000 mujeres</p>
+                </div>
+                <div class="stat-card p-4 rounded-lg shadow-md">
+                    <p class="text-gray-500">Tasa en 2021</p>
+                    <p class="text-3xl font-bold text-[#4682B4]">1.30</p>
+                    <p class="text-sm text-gray-500">por 100,000 mujeres</p>
+                </div>
+                 <div class="stat-card p-4 rounded-lg shadow-md bg-teal-50 border-teal-500">
+                    <p class="text-gray-500">Reducción Total</p>
+                    <p class="text-3xl font-bold text-teal-600">> 85%</p>
+                    <p class="text-sm text-gray-500">en 41 años</p>
+                </div>
+            </div>
+            <div class="chart-container bg-white p-4 rounded-lg shadow-md">
+                <canvas id="maternalMortalityChart"></canvas>
+            </div>
+        </section>
+        
+        <section id="analysis" class="mb-16">
+             <div class="text-center mb-8">
+                 <h2 class="text-2xl font-bold text-[#4682B4] mb-2">El "Porqué" detrás del Progreso</h2>
+                 <p class="max-w-3xl mx-auto text-gray-600">Este avance es el resultado de intervenciones clave alineadas con los pilares de la Salud Global. Explore los tres factores principales que impulsaron este cambio positivo.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="pillar-card bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="font-bold text-xl mb-3 text-center">⚖️ Equidad y Determinantes Sociales</h3>
+                    <ul class="space-y-2 text-gray-700 list-disc list-inside">
+                        <li><strong>Expansión de Cobertura:</strong> Políticas como el Seguro Popular (2004) redujeron la brecha de acceso a la salud.</li>
+                        <li><strong>Programas Focalizados:</strong> Iniciativas como "Arranque Parejo en la Vida" se dirigieron a las comunidades más vulnerables.</li>
+                    </ul>
+                </div>
+                <div class="pillar-card bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="font-bold text-xl mb-3 text-center">🌱 Sostenibilidad del Sistema</h3>
+                     <ul class="space-y-2 text-gray-700 list-disc list-inside">
+                        <li><strong>Fortalecimiento General:</strong> Mayor acceso a atención prenatal, partos profesionalizados y métodos anticonceptivos.</li>
+                        <li><strong>Resiliencia:</strong> Un sistema que protege a sus madres es un sistema más fuerte y sostenible a largo plazo.</li>
+                    </ul>
+                </div>
+                <div class="pillar-card bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="font-bold text-xl mb-3 text-center">💡 Innovación en Políticas y Procesos</h3>
+                     <ul class="space-y-2 text-gray-700 list-disc list-inside">
+                        <li><strong>Vigilancia Epidemiológica:</strong> Monitoreo de cada muerte materna para identificar causas (hemorragia, preeclampsia).</li>
+                        <li><strong>Intervenciones Basadas en Evidencia:</strong> Diseño de estrategias clínicas y de salud pública más efectivas.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="future" class="text-center bg-white p-8 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold text-[#4682B4] mb-4">El Reto Futuro: De la Macro-Tendencia a la Micro-Justicia</h2>
+            <p class="max-w-3xl mx-auto text-gray-700">El éxito nacional es innegable, pero el promedio esconde una realidad crítica: **la inequidad persiste.** La mortalidad materna sigue siendo significativamente más alta en comunidades rurales, indígenas y de bajos ingresos. El próximo gran paso es utilizar el análisis de datos para identificar y cerrar estas brechas.</p>
+        </section>
+
+        <footer class="text-center mt-12 text-sm text-gray-500">
+            <p>Fuente: Institute for Health Metrics and Evaluation (IHME). Global Burden of Disease (GBD) 2021.</p>
+            <p>Aplicación interactiva desarrollada para fines académicos.</p>
+        </footer>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const maternalMortalityData = [
+                { year: 1980, deaths: 3121.77, rate: 8.88, upper: 10.02, lower: 7.75 },
+                { year: 1985, deaths: 2380.06, rate: 6.06, upper: 6.97, lower: 5.38 },
+                { year: 1990, deaths: 1912.12, rate: 4.41, upper: 5.05, lower: 3.84 },
+                { year: 1995, deaths: 1772.62, rate: 3.71, upper: 4.20, lower: 3.22 },
+                { year: 2000, deaths: 1532.81, rate: 2.97, upper: 3.36, lower: 2.61 },
+                { year: 2005, deaths: 1345.47, rate: 2.44, upper: 2.80, lower: 2.11 },
+                { year: 2010, deaths: 1171.06, rate: 1.99, upper: 2.33, lower: 1.66 },
+                { year: 2015, deaths: 1015.62, rate: 1.62, upper: 1.90, lower: 1.37 },
+                { year: 2021, deaths: 857.88, rate: 1.30, upper: 1.62, lower: 1.04 }
+            ];
+
+            const ctx = document.getElementById('maternalMortalityChart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: maternalMortalityData.map(d => d.year),
+                    datasets: [
+                        {
+                            label: 'Límite Superior',
+                            data: maternalMortalityData.map(d => d.upper),
+                            borderColor: 'rgba(70, 130, 180, 0.2)',
+                            backgroundColor: 'rgba(70, 130, 180, 0.1)',
+                            pointRadius: 0,
+                            borderWidth: 1,
+                            fill: false,
+                        },
+                        {
+                            label: 'Tasa por 100,000',
+                            data: maternalMortalityData.map(d => d.rate),
+                            borderColor: '#4682B4',
+                            backgroundColor: '#4682B4',
+                            tension: 0.1,
+                            borderWidth: 3,
+                            fill: '-1',
+                        },
+                        {
+                            label: 'Límite Inferior',
+                            data: maternalMortalityData.map(d => d.lower),
+                            borderColor: 'rgba(70, 130, 180, 0.2)',
+                            backgroundColor: 'rgba(70, 130, 180, 0.1)',
+                            pointRadius: 0,
+                            borderWidth: 1,
+                            fill: '-1',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: '#36454F',
+                            titleFont: { weight: 'bold' },
+                            bodyFont: { size: 14 },
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.datasetIndex === 1) {
+                                        const point = maternalMortalityData[context.dataIndex];
+                                        return ` Tasa: ${point.rate} (IC: ${point.lower}-${point.upper})`;
+                                    }
+                                    return null;
+                                },
+                                title: function(context) {
+                                    return `Año: ${context[0].label}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Tasa por 100,000 mujeres'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Año'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
